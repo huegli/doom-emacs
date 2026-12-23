@@ -67,7 +67,7 @@
        (tty +osc)                            ; improve the terminal Emacs experience
 
        :lang
-       (cc +lsp)
+       (cc +lsp +tree-sitter)
        common-lisp                      ; SLY + sly-quicklisp
        data
        emacs-lisp

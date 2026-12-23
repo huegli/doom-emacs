@@ -94,6 +94,8 @@ this checkout. Commit identity:
 ## File map
 
 - `init.el` — Doom module selection. Notable: `(tty +osc)`,
+  `(cc +lsp +tree-sitter)` (C/C++ use `c-ts-mode`/`c++-ts-mode`;
+  Objective-C has no ts mode and stays `objc-mode`; clangd via lsp-mode),
   `(corfu +orderless +icons)`, `(vertico +icons)`, `(treemacs +lsp)`,
   no `:editor evil`, Geiser for Chez + Racket only (no Guile).
 - `config.el` — main configuration. Contains the SLY setup, the
@@ -335,3 +337,10 @@ this checkout. Commit identity:
     client, and Ctrl-Space since they turned off the client's macOS
     ⌃Space input-source shortcut (both verified end to end; see
     decisions above).
+16. Tree-sitter for C/C++ (2026-12-22): added `+tree-sitter` to `cc`,
+    ran `doom sync`, and installed the `c` and `cpp` grammars into
+    `~/.config/emacs/.local/etc/tree-sitter/` (machine-local, not in the
+    repo; reinstall with `treesit-install-language-grammar` after a
+    fresh checkout or Emacs upgrade, or accept Doom's prompt on first
+    open). Verified in a real Doom `emacs -nw` in tmux: `.c` →
+    `c-ts-mode`, `.m` → `objc-mode`.
