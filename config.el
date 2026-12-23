@@ -517,3 +517,9 @@ file."
 ;; popup menu, and `C-c m' opens the same menu from the keyboard.
 (context-menu-mode 1)
 (global-set-key (kbd "C-c m") #'context-menu-open)
+
+;; Doom's `+cc-init-ffap-integration-h' only knows c/c++ modes: its `pcase'
+;; returns nil for `objc-mode', so `add-to-list' signals (setting-constant nil)
+;; on every .m/.mm buffer. Skip the hook there (ffap loses project include
+;; paths in Objective-C buffers; nothing else depends on it).
+(remove-hook 'objc-mode-local-vars-hook #'+cc-init-ffap-integration-h)

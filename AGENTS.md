@@ -344,3 +344,8 @@ this checkout. Commit identity:
     fresh checkout or Emacs upgrade, or accept Doom's prompt on first
     open). Verified in a real Doom `emacs -nw` in tmux: `.c` →
     `c-ts-mode`, `.m` → `objc-mode`.
+17. Objective-C ffap hook (2026-12-22): Doom's
+    `+cc-init-ffap-integration-h` has no `objc-mode` case in its `pcase`
+    and signalled `(setting-constant nil)` on every `.m` buffer. `config.el`
+    removes it from `objc-mode-local-vars-hook`. Verified by reopening
+    `platform_macos.m` in the daemon: no new error.
