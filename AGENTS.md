@@ -9,10 +9,8 @@ development on a Mac mini M2. The user (Nikolai Schlegel) works in
 iTerm2 + tmux, never in GUI Emacs, and uses vanilla Emacs keybindings
 (`C-c` leader, `C-c l` localleader) — not Evil mode.
 
-The same repository is also checked out on a second machine running
-Omarchy Linux (see "Second machine" below). `config.el` loads the
-Omarchy integration only when that machine's system file exists, so
-the Mac setup is unaffected.
+macOS on the Mac mini is the only supported platform. Linux/Omarchy
+support was removed on 2026-12-22; do not add it back unasked.
 
 ## Environment (verified facts)
 
@@ -58,28 +56,11 @@ the Mac setup is unaffected.
   `com.openssh.sshd` loaded via launchd, port 22 answers with
   `SSH-2.0-OpenSSH_10.3`).
 
-### Second machine: Omarchy Linux (verified 2026-10-09)
-
-- aarch64 Arch Linux running Omarchy 4.0.3rc4-2, user `nikolai`.
-- Emacs: `emacs-wayland` 31.1 (pgtk build) at `/usr/bin/emacs`.
-- Doom: same non-standard layout as on the Mac (`~/.config/emacs`,
-  modules under `sources/doom+/modules/`).
-- AUR package `omarchy-emacs` 1.10.1 installs the integration under
-  `/usr/share/omarchy-emacs/config/` (`omarchy.el`, `init.el`,
-  `shell-bashrc`, `themes/omarchy-theme.el`). The active theme's
-  generated colors are in `~/.local/state/omarchy/current/theme/`
-  (`omarchy-colors.el`, `colors.toml`).
-- SBCL is **not** installed here and there is no LispWorks; the
-  Homebrew `themes/dracula-theme.el` symlink dangles.
-
 ## Authoritative version and two-way sync
 
 1. **Authoritative**: `~/.config/doom` on the Mac mini M2 (git repo,
    branch `main`) — this is also the agent's working directory; there
-   is no separate sandboxed mirror. The Omarchy Linux machine has its
-   own `~/.config/doom` checkout of the same repo; commit and push from
-   whichever machine you are on, and `git pull` on the other before
-   editing there.
+   is no separate sandboxed mirror.
 2. **GitHub mirror**: <https://github.com/huegli/doom-emacs> (public,
    default branch `main`).
 
@@ -112,39 +93,6 @@ this checkout. Commit identity:
 - `themes/my-doom-dracula-theme.el` — hand-built Dracula variant.
 - `themes/dracula-theme.el` — **symlink into Homebrew**; machine
   specific, do not replace with a regular file.
-- `themes/omarchy-theme.el` — copy of the `omarchy-emacs` package's
-  theme (Omarchy machine only; it `require`s `omarchy-colors`, which
-  exists only there). Does not track package upgrades — re-copy from
-  `/usr/share/omarchy-emacs/config/themes/` after updating the package.
-- `shell-bashrc` — rcfile for `M-x shell` on the Omarchy machine
-  (copied from the package): sources Omarchy's bash defaults without
-  readline bindings or starship escape sequences.
-- `omarchy/emacs.desktop` — app-launcher override for the Omarchy
-  machine (Mac ignores it). The system entry runs plain `emacs %F`,
-  which opens a Wayland GUI window; this one runs
-  `omarchy-launch-tui emacs -nw %F` (opens in Omarchy's styled
-  terminal) and sets `StartupWMClass=org.omarchy.emacs` to match the
-  app-id that helper assigns. Install by copying to
-  `~/.local/share/applications/emacs.desktop`; not symlinked or
-  auto-installed. Re-diff against `/usr/share/applications/emacs.desktop`
-  after Emacs package upgrades. Shell use is covered by the user's
-  `emacs -nw` alias.
-- `omarchy/emacsclient.desktop` — launcher override for the Emacs
-  daemon client on the Omarchy machine. A daemon has no frame type of
-  its own; each client picks it. The system entry uses
-  `emacsclient --create-frame` (GUI); this one runs
-  `omarchy-launch-tui --app-id=org.omarchy.emacsclient emacsclient -t
-  --alternate-editor= %F` (`-t` = terminal frame, empty `--alternate-editor=` = start a daemon if none
-  runs). Its "New Instance" action runs `emacs -nw`.
-  `StartupWMClass=org.omarchy.emacsclient` matches the `--app-id`.
-  The `emacs.service` user unit (`/usr/bin/emacs --fg-daemon`) needs no
-  change. Install to `~/.local/share/applications/emacsclient.desktop`.
-  Use `--alternate-editor=` rather than `-a ""`: `xdg-terminal-exec`
-  drops the empty argument, `emacsclient` errors out and the window
-  closes at once. Tested 2026-10-15 with the running `emacs.service`
-  daemon: opens a terminal frame (`display-graphic-p` nil). Note that
-  `omarchy.el` also calls `server-start`, so any plain Emacs session is
-  a server too.
 - `cheatsheet/` — Python sources that build the two PDF cheat
   sheets. PDFs are gitignored build artifacts. Constraints: Letter
   landscape, 2 pages per sheet; DM Sans has no Greek or arrow
@@ -251,26 +199,6 @@ this checkout. Commit identity:
   everywhere until `M-x my/treemacs-auto-resume`. At startup from the
   dashboard, the sidebar stays pending until `doom-first-file-hook` fires.
 
-- **Omarchy integration in Doom** (fixed 2026-10-09): `config.el`
-  loads `/usr/share/omarchy-emacs/config/omarchy.el` only if it
-  exists. That file assumes a vanilla `~/.config/emacs` and breaks
-  under Doom in three ways, each handled in `config.el`:
-  (1) it finds `omarchy-theme` with a plain `locate-file` over
-  `custom-theme-load-path`, which skips symbol entries; Doom lists
-  `~/.config/doom/themes/` only as the symbol `custom-theme-directory`,
-  so the lookup returned nil and startup died with
-  `load-file(nil)` / `wrong-type-argument stringp nil`; fixed by
-  adding the themes dir as a string first. (2) Theme: since
-  2026-10-14 `my-doom-dracula` is used on every machine;
-  `omarchy-apply-theme` is overridden with `ignore` (advice added
-  before loading, survives the package's `defun`) so neither startup
-  nor Omarchy theme changes replace it. Font sync still runs.
-  (3) It points bash's
-  `--rcfile` at `user-emacs-directory`, which Doom redirects to its
-  cache dir; `explicit-bash-args` is reset to use `doom-user-dir`.
-  The package's `init.el` and the `omarchy.el` shim are not used —
-  Doom never reads them.
-
 ## Rules for making changes
 
 1. Verify assumptions against the installed sources on the device —
@@ -287,9 +215,6 @@ this checkout. Commit identity:
 5. Never suggest `sly-quit-lisp` workflows for the LispWorks
    connection; the image is started and owned outside Emacs.
 6. `IS-MAC` is obsolete — use `(featurep :system 'macos)`.
-7. Keep machine-specific code guarded (by `featurep :system` or a
-   `file-exists-p` on the system file it needs) so one `config.el`
-   starts cleanly on both the Mac and the Omarchy machine.
 
 ## History (what has been built here so far)
 
@@ -316,15 +241,8 @@ this checkout. Commit identity:
     process (`l` in the `my/sly-repl-dwim` prompt), alongside the
     existing inferior-SBCL (`s`) and Slynk-attach (`c`, now moved off
     `l`) paths.
-11. Omarchy Linux support (2026-10-09): second checkout on an aarch64
-    Omarchy 4 machine; `config.el` loads the `omarchy-emacs` package's
-    integration with Doom-specific fixes (see decisions above);
-    added `themes/omarchy-theme.el` and `shell-bashrc`.
-12. Terminal-only launcher on Omarchy (2026-10-14): added
-    `omarchy/emacs.desktop`; `my-doom-dracula` now used on all hosts
-    with the package's `omarchy-apply-theme` disabled.
-13. Terminal-only daemon client launcher (2026-10-15): added
-    `omarchy/emacsclient.desktop`.
+11. to 13. Linux/Omarchy support and launchers (2026-10-09 to
+    2026-10-15); removed again, see 18.
 14. Implemented width-aware treemacs sidebar (2026-10-20): auto-opens at
     >= 100 columns inside real projects, follows live resizes via
     `window-size-change-functions` with a 0.2s debounce, and stops on any
@@ -349,3 +267,6 @@ this checkout. Commit identity:
     and signalled `(setting-constant nil)` on every `.m` buffer. `config.el`
     removes it from `objc-mode-local-vars-hook`. Verified by reopening
     `platform_macos.m` in the daemon: no new error.
+18. Removed Linux/Omarchy support (2026-12-22): Emacs is now run only on
+    macOS. Deleted `omarchy/`, `shell-bashrc`,
+    `themes/omarchy-theme.el`, and the Omarchy blocks in `config.el`.

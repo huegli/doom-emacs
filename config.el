@@ -9,19 +9,11 @@
 ;;;; ─────────────────────────────────────────────────────────────
 ;;;; Terminal-friendly UI
 ;;;; ─────────────────────────────────────────────────────────────
-;; Host-specific UI: the "omarchy" machine uses the Nerd Font build of
-;; JetBrains Mono. The theme is the same everywhere.
-(defconst my/omarchy-host-p (string= (system-name) "omarchy")
-  "Non-nil when running on the Omarchy Linux machine.")
-
 ;; A theme that renders well in 256-color and truecolor terminals.
 (setq doom-theme 'my-doom-dracula)
 
 ;; Font settings only apply in GUI; keep here so switching to GUI still works.
-(setq doom-font (font-spec :family (if my/omarchy-host-p
-                                       "JetBrains Mono Nerd Font"
-                                     "JetBrains Mono")
-                           :size 13))
+(setq doom-font (font-spec :family "JetBrains Mono" :size 13))
 
 ;; Terminal mouse, clipboard, cursor shape, and key disambiguation come from
 ;; the `(tty +osc)' module in init.el; the code below only fills its gaps:
@@ -483,33 +475,6 @@ file."
 ;; Terminal Magit is heavy; keep status hunks visible.
 (after! magit
   (setq magit-diff-refine-hunk 'all))
-
-;;;; Omarchy Linux integration
-;;;; ─────────────────────────────────────────────────────────────
-;; Loads the omarchy-emacs package's integration (theme + font sync, file
-;; watchers, shell setup) when it is installed; a no-op on the Mac.
-;; That file is written for a vanilla ~/.config/emacs setup, so two of its
-;; assumptions need adjusting under Doom:
-;;  - It finds `omarchy-theme' with a plain `locate-file' over
-;;    `custom-theme-load-path', which skips symbol entries. Doom's themes
-;;    dir is only there as the symbol `custom-theme-directory', and the
-;;    string it adds itself (~/.config/emacs/themes) is Doom's install dir,
-;;    so the lookup returns nil and `load-file' signals at startup.
-;;  - It points bash's --rcfile at `user-emacs-directory', which Doom
-;;    redirects to its cache dir; our copy lives in `doom-user-dir'.
-(let ((omarchy--system-file "/usr/share/omarchy-emacs/config/omarchy.el"))
-  (when (file-exists-p omarchy--system-file)
-    (add-to-list 'custom-theme-load-path
-                 (expand-file-name "themes/" doom-user-dir))
-    ;; Keep `my-doom-dracula' on every machine: make the package's theme
-    ;; application a no-op (it runs at load and on every Omarchy theme
-    ;; change). Advice added before the load survives the later `defun'.
-    ;; Font syncing (`omarchy-apply-font') is left untouched.
-    (advice-add 'omarchy-apply-theme :override #'ignore)
-    (load omarchy--system-file)
-    (setq explicit-bash-args
-          `("--noediting" "--rcfile"
-            ,(expand-file-name "shell-bashrc" doom-user-dir) "-i"))))
 
 ;; Right-click (mouse-3) emulation in the terminal. `xterm-mouse-mode'
 ;; delivers real right-clicks as mouse-3; by default that only extends the
